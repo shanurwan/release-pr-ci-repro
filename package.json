@@ -1,0 +1,6 @@
+{
+  "name": "release-pr-ci-repro",
+  "private": true,
+  "workspaces": ["packages/*"],
+  "devDependencies": { "@changesets/cli": "^2.29.0" }
+}

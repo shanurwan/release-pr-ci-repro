@@ -1,0 +1,38 @@
+# Mirrors elevenlabs/packages .github/workflows/release.yml at 489a953,
+# minus publishing. VARIANT A = their current checkout (default token).
+name: Release
+on:
+  push:
+    branches: [main]
+concurrency: ${{ github.workflow }}-${{ github.ref }}
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create GitHub App Token
+        uses: actions/create-github-app-token@v1
+        id: app-token
+        with:
+          app-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+      # VARIANT A (baseline, as upstream):
+      - name: Checkout Repo
+        uses: actions/checkout@v6
+      # VARIANT B (proposed fix): add under the checkout step
+      #   with:
+      #     token: ${{ steps.app-token.outputs.token }}
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/Krypton
+      - run: npm install
+
+      - name: Create Release Pull Request
+        uses: changesets/action@e0145edc7d9d8679003495b11f87bd8ef63c0cba # v1.5.3
+        env:
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          HUSKY: "0"
