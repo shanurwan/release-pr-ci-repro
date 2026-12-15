@@ -1,5 +1,5 @@
 # Mirrors elevenlabs/packages .github/workflows/release.yml at 489a953,
-# minus publishing. VARIANT A = their current checkout (default token).
+# minus publishing. Baseline (default checkout token) is the first commit; this version has the fix.
 name: Release
 on:
   push:
@@ -18,12 +18,11 @@ jobs:
           app-id: ${{ vars.RELEASE_APP_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
 
-      # VARIANT A (baseline, as upstream):
+      # Proposed fix: check out with the app token, so the branch push is made as the app.
       - name: Checkout Repo
         uses: actions/checkout@v6
-      # VARIANT B (proposed fix): add under the checkout step
-      #   with:
-      #     token: ${{ steps.app-token.outputs.token }}
+        with:
+          token: ${{ steps.app-token.outputs.token }}
 
       - uses: actions/setup-node@v6
         with:
